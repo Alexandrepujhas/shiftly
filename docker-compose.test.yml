@@ -1,0 +1,77 @@
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: shiftly-postgres
+    environment:
+      POSTGRES_DB: shiftly_pro
+      POSTGRES_USER: shiftly
+      POSTGRES_PASSWORD: shiftly123
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - shiftly-network
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: shiftly-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - shiftly-network
+
+  # Test Service
+  test-service:
+    build:
+      context: ./test-service
+      dockerfile: Dockerfile
+    container_name: shiftly-test
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    networks:
+      - shiftly-network
+    depends_on:
+      - postgres
+      - redis
+
+  # Prometheus Monitoring
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: shiftly-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+    networks:
+      - shiftly-network
+
+  # Grafana Dashboard
+  grafana:
+    image: grafana/grafana:latest
+    container_name: shiftly-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin123
+    volumes:
+      - grafana_data:/var/lib/grafana
+    networks:
+      - shiftly-network
+    depends_on:
+      - prometheus
+
+volumes:
+  postgres_data:
+  redis_data:
+  grafana_data:
+
+networks:
+  shiftly-network:
+    driver: bridge

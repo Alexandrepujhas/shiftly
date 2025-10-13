@@ -1,0 +1,46 @@
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: shiftly-postgres
+    environment:
+      POSTGRES_DB: shiftly_pro
+      POSTGRES_USER: shiftly
+      POSTGRES_PASSWORD: shiftly123
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - shiftly-network
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: shiftly-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - shiftly-network
+
+  # Simple API Service
+  simple-api:
+    build:
+      context: ./simple-api
+      dockerfile: Dockerfile
+    container_name: shiftly-simple-api
+    ports:
+      - "8080:8080"
+    networks:
+      - shiftly-network
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  shiftly-network:
+    driver: bridge
+

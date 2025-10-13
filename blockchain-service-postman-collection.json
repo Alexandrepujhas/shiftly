@@ -1,0 +1,134 @@
+{
+  "info": {
+    "name": "Shiftly - Blockchain Service",
+    "_postman_id": "blockchain-service-collection",
+    "description": "Coleção de testes para o Blockchain Service do Shiftly",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8082/api/v1/blockchain/health",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8082",
+          "path": ["api", "v1", "blockchain", "health"]
+        },
+        "description": "Verifica se o serviço está funcionando"
+      }
+    },
+    {
+      "name": "Registrar Dados no Blockchain",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "recordType",
+              "value": "TIMESHEET",
+              "description": "Tipo de registro (TIMESHEET, PAYMENT, ATTENDANCE)"
+            },
+            {
+              "key": "data",
+              "value": "{\"employee\":\"João Silva\",\"hours\":8,\"date\":\"2025-10-03\"}",
+              "description": "Dados a serem registrados"
+            },
+            {
+              "key": "userId",
+              "value": "123",
+              "description": "ID do usuário"
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://localhost:8082/api/v1/blockchain/record",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8082",
+          "path": ["api", "v1", "blockchain", "record"]
+        },
+        "description": "Registra dados imutáveis no blockchain"
+      }
+    },
+    {
+      "name": "Verificar Dados",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8082/api/v1/blockchain/verify/{{recordId}}",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8082",
+          "path": ["api", "v1", "blockchain", "verify", "{{recordId}}"]
+        },
+        "description": "Verifica a integridade de um registro no blockchain. Substitua {{recordId}} pelo ID retornado ao registrar dados."
+      }
+    },
+    {
+      "name": "Histórico de Transações",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8082/api/v1/blockchain/history/{{recordId}}",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8082",
+          "path": ["api", "v1", "blockchain", "history", "{{recordId}}"]
+        },
+        "description": "Consulta o histórico de transações de um registro. Substitua {{recordId}} pelo ID retornado ao registrar dados."
+      }
+    },
+    {
+      "name": "Actuator - Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8082/actuator/health",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8082",
+          "path": ["actuator", "health"]
+        },
+        "description": "Endpoint do Spring Boot Actuator"
+      }
+    },
+    {
+      "name": "Actuator - Info",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8082/actuator/info",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8082",
+          "path": ["actuator", "info"]
+        },
+        "description": "Informações sobre a aplicação"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "recordId",
+      "value": "cole-aqui-o-recordId",
+      "type": "string"
+    }
+  ]
+}
+
+

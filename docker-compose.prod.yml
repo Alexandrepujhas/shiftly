@@ -1,0 +1,280 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: shiftly-postgres-prod
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - shiftly-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: shiftly-redis-prod
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - shiftly-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Config Service
+  config-service:
+    image: shiftly-pro-config-service:latest
+    container_name: shiftly-config-prod
+    ports:
+      - "8888:8888"
+    environment:
+      SPRING_PROFILES_ACTIVE: production
+    networks:
+      - shiftly-network
+    restart: unless-stopped
+    depends_on:
+      - postgres
+      - redis
+
+  # Gateway Service
+  gateway-service:
+    image: shiftly-pro-gateway-service:latest
+    container_name: shiftly-gateway-prod
+    ports:
+      - "80:8080"
+      - "443:8443"
+    environment:
+      SPRING_PROFILES_ACTIVE: production
+      CONFIG_SERVER_URL: http://config-service:8888
+    networks:
+      - shiftly-network
+    restart: unless-stopped
+    depends_on:
+      - config-service
+
+  # Auth Service
+  auth-service:
+    image: shiftly-pro-auth-service:latest
+    container_name: shiftly-auth-prod
+    environment:
+      SPRING_PROFILES_ACTIVE: production
+      CONFIG_SERVER_URL: http://config-service:8888
+      DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      REDIS_URL: redis://redis:6379
+    networks:
+      - shiftly-network
+    restart: unless-stopped
+    depends_on:
+      - postgres
+      - redis
+      - config-service
+
+  # Timesheet Service
+  timesheet-service:
+    image: shiftly-pro-timesheet-service:latest
+    container_name: shiftly-timesheet-prod
+    environment:
+      SPRING_PROFILES_ACTIVE: production
+      CONFIG_SERVER_URL: http://config-service:8888
+      DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      REDIS_URL: redis://redis:6379
+    networks:
+      - shiftly-network
+    restart: unless-stopped
+    depends_on:
+      - postgres
+      - redis
+      - config-service
+
+  # Facial Recognition Service
+  facial-recognition-service:
+    image: shiftly-pro-facial-recognition-service:latest
+    container_name: shiftly-facial-prod
+    environment:
+      SPRING_PROFILES_ACTIVE: production
+      CONFIG_SERVER_URL: http://config-service:8888
+      DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      REDIS_URL: redis://redis:6379
+    networks:
+      - shiftly-network
+    restart: unless-stopped
+    depends_on:
+      - postgres
+      - redis
+      - config-service
+
+  # Geolocation Service
+  geolocation-service:
+    image: shiftly-pro-geolocation-service:latest
+    container_name: shiftly-geolocation-prod
+    environment:
+      SPRING_PROFILES_ACTIVE: production
+      CONFIG_SERVER_URL: http://config-service:8888
+      DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      REDIS_URL: redis://redis:6379
+    networks:
+      - shiftly-network
+    restart: unless-stopped
+    depends_on:
+      - postgres
+      - redis
+      - config-service
+
+  # AI Service
+  ai-service:
+    image: shiftly-pro-ai-service:latest
+    container_name: shiftly-ai-prod
+    environment:
+      SPRING_PROFILES_ACTIVE: production
+      CONFIG_SERVER_URL: http://config-service:8888
+      DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      REDIS_URL: redis://redis:6379
+    networks:
+      - shiftly-network
+    restart: unless-stopped
+    depends_on:
+      - postgres
+      - redis
+      - config-service
+
+  # Blockchain Service
+  blockchain-service:
+    image: shiftly-pro-blockchain-service:latest
+    container_name: shiftly-blockchain-prod
+    environment:
+      SPRING_PROFILES_ACTIVE: production
+      CONFIG_SERVER_URL: http://config-service:8888
+      DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      REDIS_URL: redis://redis:6379
+    networks:
+      - shiftly-network
+    restart: unless-stopped
+    depends_on:
+      - postgres
+      - redis
+      - config-service
+
+  # Notification Service
+  notification-service:
+    image: shiftly-pro-notification-service:latest
+    container_name: shiftly-notification-prod
+    environment:
+      SPRING_PROFILES_ACTIVE: production
+      CONFIG_SERVER_URL: http://config-service:8888
+      DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      REDIS_URL: redis://redis:6379
+    networks:
+      - shiftly-network
+    restart: unless-stopped
+    depends_on:
+      - postgres
+      - redis
+      - config-service
+
+  # Reports Service
+  reports-service:
+    image: shiftly-pro-reports-service:latest
+    container_name: shiftly-reports-prod
+    environment:
+      SPRING_PROFILES_ACTIVE: production
+      CONFIG_SERVER_URL: http://config-service:8888
+      DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      REDIS_URL: redis://redis:6379
+    networks:
+      - shiftly-network
+    restart: unless-stopped
+    depends_on:
+      - postgres
+      - redis
+      - config-service
+
+  # Prometheus Monitoring
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: shiftly-prometheus-prod
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    networks:
+      - shiftly-network
+    restart: unless-stopped
+
+  # Grafana Dashboard
+  grafana:
+    image: grafana/grafana:latest
+    container_name: shiftly-grafana-prod
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD}
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards
+      - ./monitoring/grafana/datasources:/etc/grafana/provisioning/datasources
+    networks:
+      - shiftly-network
+    restart: unless-stopped
+    depends_on:
+      - prometheus
+
+  # Jaeger Tracing
+  jaeger:
+    image: jaegertracing/all-in-one:latest
+    container_name: shiftly-jaeger-prod
+    ports:
+      - "16686:16686"
+      - "14268:14268"
+    environment:
+      COLLECTOR_OTLP_ENABLED: true
+    networks:
+      - shiftly-network
+    restart: unless-stopped
+
+  # Nginx Load Balancer
+  nginx:
+    image: nginx:alpine
+    container_name: shiftly-nginx-prod
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+      - ./nginx/ssl:/etc/nginx/ssl
+    networks:
+      - shiftly-network
+    restart: unless-stopped
+    depends_on:
+      - gateway-service
+
+volumes:
+  postgres_data:
+  redis_data:
+  grafana_data:
+  prometheus_data:
+
+networks:
+  shiftly-network:
+    driver: bridge
+
+
+

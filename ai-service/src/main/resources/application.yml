@@ -1,0 +1,62 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: ai-service
+  
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:local}
+  
+
+# Logging Configuration
+logging:
+  level:
+    com.shiftly: INFO
+    root: INFO
+    org.springframework.web: INFO
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/ai-service.log
+
+# Management Endpoints (Actuator)
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+
+# Swagger/OpenAPI Documentation
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+
+# AI Specific Configuration
+app:
+  ai:
+    models:
+      behavior-analysis:
+        enabled: ${BEHAVIOR_ANALYSIS_ENABLED:true}
+        threshold: ${BEHAVIOR_ANALYSIS_THRESHOLD:0.7}
+      anomaly-detection:
+        enabled: ${ANOMALY_DETECTION_ENABLED:true}
+        sensitivity: ${ANOMALY_DETECTION_SENSITIVITY:0.5}
+      predictive-analysis:
+        enabled: ${PREDICTIVE_ANALYSIS_ENABLED:true}
+        confidence-threshold: ${PREDICTIVE_CONFIDENCE_THRESHOLD:0.8}
+

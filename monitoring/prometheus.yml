@@ -1,0 +1,42 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - "rules/*.yml"
+
+scrape_configs:
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  - job_name: 'shiftly-services'
+    static_configs:
+      - targets: 
+        - 'auth-service:8081'
+        - 'timesheet-service:8082'
+        - 'facial-recognition-service:8083'
+        - 'geolocation-service:8084'
+        - 'ai-service:8085'
+        - 'blockchain-service:8086'
+        - 'notification-service:8087'
+        - 'reports-service:8088'
+        - 'gateway-service:8080'
+        - 'config-service:8888'
+    metrics_path: '/actuator/prometheus'
+    scrape_interval: 30s
+
+  - job_name: 'postgres'
+    static_configs:
+      - targets: ['postgres:5432']
+
+  - job_name: 'redis'
+    static_configs:
+      - targets: ['redis:6379']
+
+  - job_name: 'jaeger'
+    static_configs:
+      - targets: ['jaeger:16686']
+
+
+
